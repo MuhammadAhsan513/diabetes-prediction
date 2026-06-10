@@ -1,0 +1,131 @@
+MLOPS SP26 Assignment 1
+Diabetes Prediction: From Data to Deployment!
+Dataset: diabetes_unclean.csv (medical dataset for diabetes prediction)
+================================================================================
+PART 1: PREPROCESSING AND DATA CLEANING (PANDAS)
+================================================================================
+1) Drop the "ID" and "No_Pation" columns
+2) Display the unique values of the "Gender" column. If there are any misspelled
+values for 'F' and 'M', correct them
+3) Perform one-hot encoding on all categorical columns except the target variable
+4) Handle missing values using an appropriate method (drop rows, fill with mean, or
+fill with mode).
+================================================================================
+PART 2: EXPLORATORY DATA ANALYSIS (VISUALIZATIONS)
+================================================================================
+Create the following plots using Matplotlib or Seaborn:
+1) Bar chart showing the distribution of male and female patients
+2) Histogram of age distribution
+3) Histogram of BMI distribution
+4) Scatter plot: BMI vs HbA1c (color-coded by diabetes class)
+5) Scatter plot: Age vs HbA1c (color-coded by diabetes class)
+6) Box plot comparing BMI of diabetic vs non-diabetic patients
+================================================================================
+PART 3: MODEL TRAINING (SCIKIT-LEARN)
+================================================================================
+Train the following classification models from these options:
+- Logistic Regression
+- Support Vector Machine (SVM)
+- Decision Tree Classifier
+- Random Forest Classifier
+- K-Nearest Neighbors (KNN)
+Requirements:
+- Split data into training (70%) and testing (30%) sets
+- Train each model on the training data
+- Evaluate each model on the test data using: Accuracy, Precision, Recall, F1-Score
+- Create a comparison table showing all models' performance
+================================================================================
+PART 4: MODEL SELECTION AND SAVING
+================================================================================
+1) Select the best performing model based on your evaluation metrics2) Save the selected model using joblib:
+import joblib
+joblib.dump(model, 'diabetes_model.pkl')
+3) Also save the column names from your training data:
+import joblib
+joblib.dump(training_columns, 'training_columns.pkl')
+================================================================================
+PART 5: FASTAPI DEPLOYMENT WITH PYDANTIC
+================================================================================
+Create a FastAPI application (app.py) that:
+1) Loads the saved model and training columns
+2) Defines a Pydantic model for input validation:
+class PatientData(BaseModel):
+age: float
+urea: float
+cr: float
+hba1c: float
+chol: float
+tg: float
+hdl: float
+ldl: float
+vldl: float
+bmi: float
+gender: str
+3) Create a "/predict" endpoint that:
+- Receives patient data via POST
+- Converts input to DataFrame
+- Performs one-hot encoding on the gender field
+- Ensures columns match training columns
+- Returns the prediction result
+4) Add a health check endpoint "GET /" that returns {"status": "API is running"}
+5) Verify automatic API documentation at /docs
+================================================================================
+PART 6: TESTING WITH CURL
+================================================================================
+Run your FastAPI server with: uvicorn app:app --reload
+Test your API using these cURL commands in another terminal:
+Test 1 - Successful prediction (diabetic):
+curl -X POST "http://localhost:8000/predict" -H "Content-Type: application/json" -d
+"{\"age\": 65, \"urea\": 7.5, \"cr\": 52.0, \"hba1c\": 11.2, \"chol\": 6.1, \"tg\":
+2.8, \"hdl\": 0.9, \"ldl\": 3.5, \"vldl\": 1.2, \"bmi\": 32.5, \"gender\": \"M\"}"
+Test 2 - Successful prediction (non-diabetic):
+curl -X POST "http://localhost:8000/predict" -H "Content-Type: application/json" -d
+"{\"age\": 28, \"urea\": 4.2, \"cr\": 48.0, \"hba1c\": 5.1, \"chol\": 4.0, \"tg\":1.2, \"hdl\": 1.8, \"ldl\": 2.1, \"vldl\": 0.6, \"bmi\": 22.0, \"gender\": \"F\"}"
+Test 3 - Validation error (invalid gender):
+curl -X POST "http://localhost:8000/predict" -H "Content-Type: application/json" -d
+"{\"age\": 45, \"urea\": 5.0, \"cr\": 50.0, \"hba1c\": 6.0, \"chol\": 5.0, \"tg\":
+1.5, \"hdl\": 1.2, \"ldl\": 2.5, \"vldl\": 0.8, \"bmi\": 25.0, \"gender\": \"X\"}"
+Test 4 - Missing field error:
+curl -X POST "http://localhost:8000/predict" -H "Content-Type: application/json" -d
+"{\"age\": 50, \"urea\": 5.0, \"cr\": 50.0}"
+================================================================================
+PART 7: VERSION CONTROL WITH GIT
+================================================================================
+Requirements:
+1) Initialize a Git repository:
+git init
+2) Create a .gitignore file excluding:
+__pycache__/
+*.pyc
+.env
+venv/
+myenv/
+.vscode/
+.idea/
+3) Make at least 5 meaningful commits:
+git add .
+git commit -m "Initial commit: Add data cleaning notebook"
+git commit -m "Add model training and evaluation"
+git commit -m "Add FastAPI app with Pydantic validation"
+git commit -m "Add cURL test examples"
+git commit -m "Update README with project documentation"
+4) Create a README.md file containing:
+- Project title and description
+- Setup instructions (how to create venv, install dependencies)
+- How to run the FastAPI server
+- Example cURL commands
+- Model performance comparison table
+- Screenshots of API responses
+================================================================================
+PART 8: DELIVERABLES
+================================================================================
+Create a github repo with the following:
+1) data_model.ipynb - Jupyter notebook with EDA, data cleaning and model training
+2) app.py - FastAPI application code
+3) diabetes_model.pkl - Saved best model
+4) training_columns.pkl - Saved training column names
+5) requirements.txt - All Python dependencies
+6) README.md - Project documentation
+7) screenshots/ - Folder with curl command screenshots
+Note: Submit the link of the repo for grading of assignmnet.
+Grading would involve project demo + viva)
